@@ -281,14 +281,14 @@ Item {
         var m = /^http:\/\/(\[[^\]]+\]|[^\/:]+)/.exec(String(url || ""))
         return m ? m[1] : String(url || "")
     }
-    // This computer's Storage Module before 3.0.3 finds a file's holder and then ignores it (libstorage,
-    // fixed in logos-storage-nim #1540): say so where a download is stuck.
+    // This computer's Storage Module before 3.2.0: 3.0.x is on the old Storage network (it can't reach
+    // 3.1+ nodes), and before 3.2.0 relays cut a transfer off after 128 KiB. Say so where a download is stuck.
     readonly property string oldStorageHint: {
         var v = String(root.storage.localVersion || "")
         if (!v || !root.currentServer || root.currentServer.remote) return ""
-        var a = v.split(".").map(Number), b = [3, 0, 3]
+        var a = v.split(".").map(Number), b = [3, 2, 0]
         for (var i = 0; i < 3; i++) { if ((a[i] || 0) > b[i]) return ""; if ((a[i] || 0) < b[i]) break; if (i === 2) return "" }
-        return "\n\nThis computer's Storage Module is " + v + ": its downloads often find the holder and then get no data. Version 3.0.3 fixes that; update Storage Module in Basecamp's package manager and restart Basecamp."
+        return "\n\nThis computer's Storage Module is " + v + ". Version 3.2.0 joins the current Storage network and fetches through relays when neither computer can reach the other; update Storage Module in Basecamp's package manager and restart Basecamp."
     }
     // A file whose data hasn't come: stop a fetch that is still trying, then fetch it again.
     function refetch(e) {
