@@ -335,7 +335,7 @@ struct DufsCorePrivate {
         // Storage lists a dataset once its manifest is in, before (and without) its data.
         std::set<std::string> incomplete;
         bool relistArmed = false;            // a refresh failed after a good listing: one more is due
-        std::string version;                 // kLocal: storage_module's version (3.0.3 has the download fix)
+        std::string version;                 // kLocal: storage_module's version (the view hints below 3.2.0)
     };
     StNode nodes[2];
     bool stPollArmed = false, stAdvertise = true;
@@ -914,7 +914,14 @@ struct DufsCorePrivate {
         if (n == kLocal) {
             // A host that leaves Storage alone gets the node set up here, with its defaults (the public
             // logos.test network). On Basecamp 0.3 init() is refused: the node is the host's, used as it is.
-            try { inited = q->modules().storage_module.init("{}"); } catch (...) { inited = false; }
+            // From storage_module 3.2.0 init("{}") fails ("--nat=auto requires --bootstrap-node"): the
+            // network's bootstrap nodes come with loadConfigOrDefault()'s configuration, as its docs ask.
+            std::string cfg = "{}";
+            try {
+                const StdLogosResult c = q->modules().storage_module.loadConfigOrDefault();
+                if (c.success && !resStr(c).empty()) cfg = resStr(c);
+            } catch (...) {}
+            try { inited = q->modules().storage_module.init(cfg); } catch (...) { inited = false; }
             N.hostOwned = !inited;
         } else {
             // A node elsewhere: the gateway is told where it is.
@@ -925,8 +932,8 @@ struct DufsCorePrivate {
                 return;
             }
         }
-        // Which storage_module: before 3.0.3 its downloads ignore a holder that answered (libstorage,
-        // logos-storage-nim #1540), so a stuck download can say what would fix it.
+        // Which storage_module: before 3.1 it is on the old Storage network, and before 3.2 relays cut a
+        // transfer off after 128 KiB, so a stuck download can say what would fix it.
         if (n == kLocal)
             q->modules().storage_module.moduleVersionAsyncResult([this](logos::AsyncResult<std::string> ar) {
                 if (!ar.ok()) return;

@@ -30,7 +30,7 @@ Basecamp 0.3 sandboxes views: no network, and no local files outside the view's 
 
 `dufs_core` uses the Storage node Basecamp 0.3 runs for every app (`storage_module`; the host starts it on the public `logos.test` network and Dufs never stops or reconfigures it). What the node holds comes from its own list of manifests; Dufs adds where each file came from (`~/.dufs-basecamp/storage.json`). Copies between a dufs server and Storage go through a temporary file in `~/.dufs-basecamp/storage-tmp/`, removed when the copy ends.
 
-Content in Storage is addressed by CID, and with "Announce" on (the default) anyone who has a file's CID can fetch it from this computer while it is online and reachable. Keep private files on your dufs servers. Fetching from someone else needs their node to be reachable: two computers behind home routers often can't reach each other, and Storage has no relay fleet like Logos Messaging. storage_module 3.0.3 (on the same package repositories) carries a libstorage fix for downloads that ignored a holder that answered.
+Content in Storage is addressed by CID, and with "Announce" on (the default) anyone who has a file's CID can fetch it from this computer while it is online and reachable. Keep private files on your dufs servers. Fetching from someone else needs a path to their node. Two computers behind home routers can't dial each other, so from storage_module 3.2.0 such a transfer goes through a Storage relay (relays before 3.2.0 cut a transfer off after 128 KiB). It works, but a relay far away makes it slow; a node elsewhere (below) that both sides reach is faster. storage_module 3.0.x is on the old Storage network and can't reach 3.1 or newer nodes at all, so update it.
 
 #### A Storage node elsewhere
 
